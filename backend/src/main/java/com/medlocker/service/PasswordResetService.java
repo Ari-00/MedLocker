@@ -61,6 +61,7 @@ public class PasswordResetService {
         if (from.isBlank() || smtpHost.isBlank() || sender == null) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Password reset email is unavailable.");
         }
+        codes.purgeExpired(Instant.now());
         users.findForPasswordReset(AccountService.normalize(email)).ifPresent(user -> {
             Instant now = Instant.now();
             var existing = codes.findById(user.getId());

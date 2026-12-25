@@ -143,6 +143,7 @@ public class DocumentService {
     @Transactional
     public Api.Share share(UUID userId, UUID id) {
         if (!PDF.equals(owned(userId, id).getContentType())) throw notFound();
+        shares.purgeExpired(Instant.now());
         Instant expiresAt = Instant.now().plus(15, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MICROS);
         for (int attempt = 0; attempt < 12; attempt++) {
             String pin = String.format(Locale.ROOT, "%06d", random.nextInt(1_000_000));

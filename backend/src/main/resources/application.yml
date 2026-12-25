@@ -3,6 +3,10 @@ spring:
     import: "optional:file:.env[.properties]"
   datasource:
     url: "${MEDLOCKER_DATABASE_URL:jdbc:postgresql://localhost:5432/${POSTGRES_DB}}"
+    hikari:
+      minimum-idle: 0
+      idle-timeout: 60000
+      keepalive-time: 0
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
   jpa:
