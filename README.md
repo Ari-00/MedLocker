@@ -2,6 +2,10 @@
 
 MedLocker is a medical document vault. Patients can store PDFs and photos, manage their profile, and give an approved doctor temporary access to a specific PDF. A patient generates a six-digit PIN, and the signed-in doctor uses it to open the report within 15 minutes.
 
+[![Open MedLocker](https://img.shields.io/badge/Open%20MedLocker-Visit%20Website-22C55E?style=for-the-badge&logo=googlechrome&logoColor=white)](https://medlocker.onrender.com/)
+
+Sign in or create an account to explore the vault. Use sample documents only.
+
 ## How MedLocker works
 
 1. **Upload.** The patient uploads a PDF or adds a JPEG or PNG to their gallery. Spring Boot checks the upload and encrypts each file with a fresh AES-256-GCM data key. MinIO stores the encrypted file. PostgreSQL stores its metadata, IV, and wrapped data key.
