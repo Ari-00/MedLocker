@@ -62,7 +62,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ASYNC, jakarta.servlet.DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/index.html", "/viewer.html", "/css/**", "/js/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/oauth2/authorization/**", "/login/oauth2/code/**",
-                                "/api/v1/auth/social/providers").permitAll()
+                                "/api/v1/auth/social/providers", "/api/v1/ready").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/social/start", "/api/v1/auth/social/result",
                                 "/api/v1/auth/password/request", "/api/v1/auth/password/reset").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",
@@ -146,6 +146,11 @@ public class SecurityConfig {
                                 .ifPresent(user -> SecurityContextHolder.getContext().setAuthentication(
                                 UsernamePasswordAuthenticationToken.authenticated(identity.id(), null, List.of(
                                         new SimpleGrantedAuthority(user.isDoctor() ? "ROLE_DOCTOR" : "ROLE_PATIENT")))));
+                    } catch (org.springframework.dao.DataAccessResourceFailureException
+                             | org.springframework.transaction.CannotCreateTransactionException failure) {
+                        writeError(mapper, response, HttpStatus.SERVICE_UNAVAILABLE,
+                                "The vault is temporarily unavailable. Please try again later.");
+                        return;
                     } catch (JwtException | IllegalArgumentException failure) {
                         writeError(mapper, response, HttpStatus.UNAUTHORIZED, "Your session expired. Sign in again.");
                         return;

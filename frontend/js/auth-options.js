@@ -2,6 +2,24 @@ const providers = { google: 'Google', apple: 'Apple', microsoft: 'Microsoft' };
 const socialHeaders = { 'X-MedLocker-Auth': '1' };
 const jsonHeaders = { 'Content-Type': 'application/json' };
 
+const availability = document.getElementById('check-vault');
+availability?.addEventListener('click', async () => {
+  const status = document.getElementById('status');
+  availability.disabled = true;
+  status.textContent = 'Checking the vault…';
+  try {
+    const response = await fetch('/api/v1/ready', { cache: 'no-store' });
+    const ready = response.ok && (await response.json()).ready === true;
+    status.textContent = ready ? 'Vault database connected.' : 'Vault offline. Please try again later.';
+    status.classList.toggle('error', !ready);
+  } catch {
+    status.textContent = 'Could not reach the vault. Check your connection and retry.';
+    status.classList.add('error');
+  } finally {
+    availability.disabled = false;
+  }
+});
+
 async function post(path, data, headers = {}) {
   const response = await fetch('/api/v1/auth/' + path, {
     method: 'POST', headers: { ...jsonHeaders, ...headers },

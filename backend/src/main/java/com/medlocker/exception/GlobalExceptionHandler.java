@@ -46,6 +46,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         };
     }
 
+    @ExceptionHandler({org.springframework.jdbc.CannotGetJdbcConnectionException.class,
+            org.springframework.transaction.CannotCreateTransactionException.class,
+            org.hibernate.exception.JDBCConnectionException.class,
+            org.springframework.dao.DataAccessResourceFailureException.class})
+    public ResponseEntity<Api.Error> unavailable(Exception failure) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .cacheControl(CacheControl.noStore())
+                .body(payload(HttpStatus.SERVICE_UNAVAILABLE,
+                        "The vault is temporarily unavailable. Please try again later."));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Api.Error> unexpected(Exception failure) {
         log.atError().addKeyValue("exception_type", failure.getClass().getName())

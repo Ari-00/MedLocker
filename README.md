@@ -57,6 +57,10 @@ Keep environment secrets out of Git. Back up PostgreSQL and MinIO together, and 
 
 The Render Blueprint runs the Java app on Render. Use a free Neon PostgreSQL project for persistent metadata and a private Backblaze B2 bucket for encrypted files. The app and database can sleep on their free plans, so the first request may take longer. Use sample records on this deployment.
 
+On Render, the app expects an existing schema and starts without contacting PostgreSQL. For a **new, empty** database only, set `SPRING_JPA_HIBERNATE_DDL_AUTO=update` for initial provisioning while PostgreSQL is available, then remove the override. Apply future schema changes separately. Retain the original database, bucket and encryption keys when recovering an existing vault.
+
+Use `/` for process health. The sign-in pages offer a manual database check at `GET /api/v1/ready`. It reads no records and checks access to the five tables. Avoid polling this endpoint because doing so wakes PostgreSQL. A successful database check does not verify document retrieval.
+
 1. Create a [Neon Free](https://neon.com/pricing) PostgreSQL project. From **Connect**, note the database hostname, database name, role, and password.
 2. Create a [Backblaze B2 account](https://www.backblaze.com/sign-up/s3) and a private bucket. Create a read/write application key restricted to that bucket, with **Allow List All Bucket Names** enabled for the startup bucket check. Set the bucket lifecycle to **Keep only the last version** so hidden versions are cleaned up. [Application keys](https://www.backblaze.com/docs/cloud-storage-s3-compatible-app-keys) · [Lifecycle rules](https://www.backblaze.com/docs/cloud-storage-lifecycle-rules)
 3. In Render, choose **New → Blueprint** and select this GitHub repository. Enter the values below in Render's dashboard. [Render Blueprint setup](https://render.com/docs/infrastructure-as-code)

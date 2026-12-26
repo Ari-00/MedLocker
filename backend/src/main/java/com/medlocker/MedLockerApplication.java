@@ -9,6 +9,10 @@ public class MedLockerApplication {
     public static void main(String[] args) {
         // PostgreSQL JDBC sends the JVM timezone during connection startup.
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
-        SpringApplication.run(MedLockerApplication.class, args);
+        var app = new SpringApplication(MedLockerApplication.class);
+        if ("true".equalsIgnoreCase(System.getenv("RENDER"))) {
+            app.setAdditionalProfiles("render");
+        }
+        app.run(args);
     }
 }
